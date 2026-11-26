@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unsplash Image Search</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f9f9f9;
+            text-align: center;
+        }
+        .search-box {
+            margin-bottom: 25px;
+        }
+        input {
+            padding: 10px;
+            font-size: 16px;
+            width: 250px;
+            border: 1px solid #ccc;
+            border-radius: 20px;
+            outline: none;
+            padding-left: 15px;
+        }
+        #btn {
+            height: 40px;
+            width: 90px;
+            border-radius: 20px;
+            background-color: blueviolet;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        #btn:hover {
+            opacity: 0.9;
+        }
+        #container {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 30px;
+            width: 90vw;
+            margin: 0 auto;
+        }
+        .img {
+            height: 200px;
+            width: 100%;
+            object-fit: cover;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search keywords...">
+        <button id="btn" onclick="GetImage()">Search</button>
+    </div>
+
+    <div id="container"></div>
+
+    <script>
+        const accessKey = "l3M1B4eHVffI2MGr0fatBiOtd7wDw8lGHT9vupljeC8";
+        const container = document.getElementById("container");
+        const searchInput = document.getElementById("searchInput");
+
+        async function GetImage() {
+            const query = searchInput.value.trim();
+
+            if(!query){
+                alert("please enter valid keyword")
+                return;
+            }
+
+            container.innerHTML=""
+            const randomPage = Math.floor(Math.random()*10)+1
+
+            try{
+                const res = await fetch(`https://api.unsplash.com/search/photos?client_id=${accessKey}&query=${query}&page=${randomPage}&per_page=24`)
+                const data = await res.json()
+                const photo = data.results
+
+                if(photo.length===0){
+                    container.innerHTML=`<p>No iamge found</p1>`
+                        return
+                }
+
+                photo.forEach((element) => {
+                    const img = document.createElement("img")
+                    img.className="img"
+                    img.src=element.urls.regular
+                    container.appendChild(img)
+                });
+            }
+            catch(err){
+                console.error("not wroking", err)
+            }
+        }
+            
+ 
+    </script>
+</body>
+</html>

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        #page {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            width: 100vw;
+            background-color: #2f3136;
+            padding: 20px;
+        }
+
+        #outer {
+            width: 500px;
+            border: 2px solid black;
+            border-radius: 16px;
+            background-color: rgb(222, 219, 219);
+            overflow: hidden;
+            box-shadow: 0 14px 35px rgba(0, 0, 0, 0.35);
+        }
+
+        #display {
+            width: 100%;
+            height: 110px;
+            background-color: rgb(171, 170, 170);
+            color: black;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 0 20px;
+            font-size: 52px;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        #history-bar {
+            background-color: rgb(196, 194, 194);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.2);
+            padding: 8px 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow-x: auto;
+            min-height: 42px;
+        }
+
+        .history-chip {
+            background-color: #4b5563;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 4px 10px;
+            font-size: 13px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .history-chip:hover {
+            background-color: #374151;
+        }
+
+        #inner {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            padding: 25px 20px;
+        }
+
+        .btn {
+            height: 92px;
+            width: 100%;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 0, 0, 0.25);
+            background-color: gray;
+            color: rgb(16, 2, 2);
+            font-size: xx-large;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.08s ease, background-color 0.15s ease;
+        }
+
+        .btn:hover {
+            background-color: #6b7280;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .op-btn {
+            background-color: #9ca3af;
+        }
+
+        .eq-btn {
+            background-color: #4b5563;
+            color: #ffffff;
+        }
+
+        .clr-btn {
+            background-color: #6b7280;
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+    <div id="page">
+        <div id="outer">
+            <div id="display">00</div>
+            <div id="history-bar" title="Click a past calculation to reuse its result"></div>
+            <div id="inner">
+                <button class="btn" onclick="GatData('7')">7</button>
+                <button class="btn" onclick="GatData('8')">8</button>
+                <button class="btn" onclick="GatData('9')">9</button>
+                <button class="btn op-btn" onclick="GatData('/')">/</button>
+
+                <button class="btn" onclick="GatData('4')">4</button>
+                <button class="btn" onclick="GatData('5')">5</button>
+                <button class="btn" onclick="GatData('6')">6</button>
+                <button class="btn op-btn" onclick="GatData('*')">*</button>
+
+                <button class="btn" onclick="GatData('1')">1</button>
+                <button class="btn" onclick="GatData('2')">2</button>
+                <button class="btn" onclick="GatData('3')">3</button>
+                <button class="btn op-btn" onclick="GatData('-')">-</button>
+
+                <button class="btn" onclick="GatData('0')">0</button>
+                <button class="btn" onclick="GatData('.')">.</button>
+                <button class="btn eq-btn" onclick="calculate()">=</button>
+                <button class="btn op-btn" onclick="GatData('+')">+</button>
+
+                <button class="btn clr-btn" onclick="clearLast()">x</button>
+                <button class="btn clr-btn" onclick="clearAll()">C</button>
+                <button class="btn clr-btn" onclick="clearHistory()">HC</button>
+                <button class="btn op-btn" onclick="GatData('%')">%</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const display = document.getElementById("display")
+        const historyBar = document.getElementById("history-bar")
+        let expression = ""
+        let justCalculated=false
+        function renderDisplay(){
+            display.textContent = expression===""?"00":expression
+        }
+
+        function GatData(num){
+            const operators = ["+", "-", "*", "/", "%"]
+
+            if(justCalculated){
+                if(operators.includes(num)){
+                    expression= (expression==="Error"?"":expression)+num
+                }else{expression=num}
+                justCalculated=false
+                renderDisplay()
+                return;
+            }
+            if((expression==="00"||expression==="0")&& !operators.includes(num)){
+                expression=num
+                renderDisplay()
+                return
+            }
+            const lastChar = expression.slice(-1)
+            if(operators.includes(num) && operators.includes(lastChar)){
+                expression = expression.slice(0,-1) +num 
+                renderDisplay()
+                return
+            }
+            if(num==="."){
+                const parts = expression.split(/[+\-*/%]/)
+                const currentNumber = parts[parts.length-1]
+                if  (currentNumber.includes('.')){
+                    return
+                }
+                
+            }
+            expression += num
+            renderDisplay()
+        }
+        function clearLast(){
+            if(justCalculated){
+                clearAll()
+                return
+            }
+            expression = expression.slice(0,-1)
+            renderDisplay()
+        }
+        function clearAll (){
+            expression =""
+            justCalculated= false
+            renderDisplay()
+        }
+        function addHistoryItem(exprText, resultText){
+            const chip = document.createElement("button")
+            chip.className="history-chip"
+            chip.textContent=`${exprText}=${resultText}`
+            chip.addEventListener("click",function(){
+                expression = String(resultText)
+                justCalculated=true
+                renderDisplay()
+            })
+            historyBar.prepend(chip)
+        }
+        function clearHistory(){
+            historyBar.innerHTML=""
+        }
+        function  calculate(){
+            if(!expression ||expression==="Error"){
+                return
+            }
+             const operators = ["+", "-", "*", "/", "%"]
+             let cleanExpr= expression
+
+             while(cleanExpr.length>0 && operators.includes(cleanExpr.slice(-1))){
+                cleanExpr = cleanExpr.slice(0,-1)
+             }
+             if(!cleanExpr)return;
+
+             try{
+                const rawResult = Function(`"use strict";return(${cleanExpr})`)();
+                if(!isFinite(rawResult) || Number.isNaN(rawResult)){
+                    expression= "Error"
+                    justCalculated=true
+                    renderDisplay()
+                    return
+                }
+                if (justCalculated || expression === "Error") {
+    if (operators.includes(num)) {
+        expression = (expression === "Error" ? "" : expression) + num;
+    } else {
+        expression = num === "." ? "0." : num;
+    }
+    justCalculated = false;
+    renderDisplay();
+    return;
+}
+
+                const formattedResult = String(Number(rawResult.toFixed(10)))
+                addHistoryItem(cleanExpr,formattedResult)
+                expression= formattedResult
+                justCalculated=true
+                renderDisplay()
+             }
+             catch{
+                expression = "Error"
+                justCalculated=true
+                renderDisplay()
+             }
+
+
+        }
+    </script>
+</body>
+</html>
